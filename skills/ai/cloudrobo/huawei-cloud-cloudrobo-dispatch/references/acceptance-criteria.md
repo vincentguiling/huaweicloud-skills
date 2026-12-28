@@ -24,7 +24,7 @@
 | AC-08 | Can filter tasks by robot_id | Filtered results match robot |
 | AC-09 | Can filter tasks by infer_service_id | Filtered results match infer service |
 | AC-10 | Can filter by content-match | Filtered results match task text |
-| AC-11 | Can paginate with --limit/--offset | Pagination respected |
+| AC-11 | Can paginate with --limit/--offset (`--offset` = rows skipped from 0, not a page index) | Pagination respected; `--offset N` skips the first N rows |
 
 ### Task Detail
 

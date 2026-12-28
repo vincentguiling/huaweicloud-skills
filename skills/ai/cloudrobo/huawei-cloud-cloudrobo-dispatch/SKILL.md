@@ -152,7 +152,8 @@ Scenario: "Tell robot A to go pick up the red cube and place it in the bin."
 Scenario: "What tasks are running in my session?"
 
 1. `cloudrobo dispatch list-tasks --session-id <sid> [--status <status>] [--robot-id <rid>] [--infer-service-id <iid>] [--start-time <ms>] [--end-time <ms>] [--content-match <text>]`
-   with pagination (`--limit`/`--offset`) and sorting (`--sort-key`/`--sort-dir`).
+   with pagination (`--limit`/`--offset`, where `--offset` is the number of rows to skip
+   starting from 0, range 0-10000 — not a page index) and sorting (`--sort-key`/`--sort-dir`).
 2. `cloudrobo dispatch show-task --session-id <sid> --task-id <task_id>` for detail.
 3. Report task status, robot, model, and content.
 
@@ -197,6 +198,7 @@ cloudrobo dispatch <command> [OPTIONS]
 | Session | `--session-id <id>` (all task operations; equals `workspace_id` in current version) |
 | JSON params | `--constraints-json '<object>'` (create-task; required; holds model/robot_id/exec_constraints) |
 | Dry-run | `--dry-run` (create-task/cancel-task) |
+| List pagination | `--limit` (per-page count, 1-100), `--offset` (rows to skip, 0-based, 0-10000) (list-tasks) |
 | Result pagination | `--inverse`, `--limit`, `--offset` (show-task-result) |
 | Wait timeout | `--timeout <secs>` (wait-task; default 600, IntRange 1–3600) |
 
@@ -255,6 +257,12 @@ print(task)  # includes task_id
 ```bash
 cloudrobo dispatch list-tasks --session-id <sid> [--status <status>] [--limit 20] [--offset 0]
 ```
+
+> **`--offset` semantics**: for `list-tasks`, `--offset` is the pagination query offset — the
+> number of rows to skip, starting from 0 (range 0-10000). It is **not** a page index. For example,
+> `--limit 20 --offset 0` returns the first page, `--limit 20 --offset 20` returns the second page,
+> and `--offset 40` skips the first 40 rows. By contrast, `show-task-result --offset` is a
+> log-byte offset and keeps its own semantics.
 
 ```python
 tasks = client.list_dispatcher_tasks("<session-id>", status="RUNNING")
@@ -345,6 +353,7 @@ status = (result.get("task") or {}).get("status")
 | `exec_constraints` (in `--constraints-json`) | User, else default | Yes in practice (create) | Default `max_run_time=10` (min), `max_iter_num=100` (steps); ranges 1–300 / 1–300000 |
 | `--task-id` | User or prior output | Yes (show/cancel/result/wait) | Verify before cancel; must exist (from create-task) before wait-task |
 | `--timeout` | Derivable | No (wait) | wait-task timeout in seconds; default 600, IntRange 1–3600 |
+| `--limit` / `--offset` | Derivable | No (list) | `list-tasks` pagination: `--limit` per page (1–100); `--offset` is the number of rows to skip, starting from 0 (0–10000) — not a page index |
 | `--dry-run` | — | No | Preview without executing |
 
 **Mutating operations** (create-task / cancel-task) must prompt the user for confirmation before
@@ -447,6 +456,8 @@ wait-for-completion, cancellation, result retrieval, and safety scenarios.
 - Use `--dry-run` on `create-task`/`cancel-task` to validate params before acting
 - Use `list-tasks` filters (`--status`, `--robot-id`, `--infer-service-id`, `--content-match`)
   to quickly locate tasks
+- For `list-tasks` pagination, `--offset` is the number of rows to skip from 0 (0–10000), not a
+  page index; `--limit` sets the per-page count (1–100)
 - Sanitize natural-language `task` content; do not echo raw content into logs unescaped
 - Combine with robot (`cloudrobo robot list/show`) and infer (`cloudrobo infer list`) skills to
   resolve robot/model IDs needed for task creation

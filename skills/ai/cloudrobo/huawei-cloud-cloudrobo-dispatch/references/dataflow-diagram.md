@@ -99,7 +99,7 @@ flowchart LR
         F4["--infer-service-id"]
         F5["--content-match"]
         F6["--sort-key / --sort-dir"]
-        F7["--limit / --offset"]
+        F7["--limit / --offset (rows skipped)"]
     end
     A -.-> Filters
 ```
