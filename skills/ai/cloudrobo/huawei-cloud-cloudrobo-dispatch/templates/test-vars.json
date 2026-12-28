@@ -33,6 +33,14 @@
       "type": "read"
     },
     {
+      "id": "TC-04a",
+      "name": "list-tasks-paginated",
+      "command": "cloudrobo dispatch list-tasks --session-id {session_id} --limit 1 --offset 0",
+      "description": "List tasks with pagination; --offset is the number of rows to skip, starting from 0 (not a page index)",
+      "expected": "JSON page of tasks; --offset 1 skips the first row",
+      "type": "read"
+    },
+    {
       "id": "TC-05",
       "name": "create-task",
       "command": "cloudrobo dispatch create-task --session-id {session_id} --name {task_name} --task {task_description} --constraints-json '{constraints_json}'",

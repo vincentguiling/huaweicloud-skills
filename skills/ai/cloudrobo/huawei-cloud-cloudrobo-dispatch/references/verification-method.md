@@ -36,6 +36,7 @@ Uses an existing `session_id`. Best run against a real test robot + exec model.
 | ------ | ------- | ---------- |
 | Create task | `cloudrobo dispatch create-task --session-id <sid> --name "test-task" --task "<a simple task>" --constraints-json '{"model":{"exec_model_id":"<mid>"},"robot_id":"<rid>","exec_constraints":{"max_run_time":10,"max_iter_num":100}}'` | Returns `task_id` (with stop condition) |
 | List tasks | `cloudrobo dispatch list-tasks --session-id <sid>` | `task_id` appears in list |
+| List tasks paginated | `cloudrobo dispatch list-tasks --session-id <sid> --limit 1 --offset 0` (then `--offset 1`) | `--offset` is the number of rows to skip starting from 0; `--offset 1` skips the first row |
 | List by status | `cloudrobo dispatch list-tasks --session-id <sid> --status RUNNING` | Filters to RUNNING only |
 | Show task | `cloudrobo dispatch show-task --session-id <sid> --task-id <tid>` | Returns task detail with status |
 | Wait for completion | `cloudrobo dispatch wait-task --session-id <sid> --task-id <tid> [--timeout 600]` | **Blocks** (polling every 5s), returns once status leaves `RUNNING` |

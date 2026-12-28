@@ -40,6 +40,11 @@ echo "Test 2: List tasks filtered by status"
 cloudrobo dispatch list-tasks --session-id "$SESSION_ID" --status RUNNING
 echo ""
 
+# Test 2b: List tasks paginated (offset = rows to skip, starting from 0; not a page index)
+echo "Test 2b: List tasks paginated (offset = rows to skip, starting from 0)"
+cloudrobo dispatch list-tasks --session-id "$SESSION_ID" --limit 1 --offset 0
+echo ""
+
 # Test 3: List tasks filtered by robot
 if [ -n "$ROBOT_ID" ]; then
     echo "Test 3: List tasks filtered by robot"
